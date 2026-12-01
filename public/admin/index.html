@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin</title>
+<link rel="stylesheet" href="/doc.css">
+<style>
+:root{--bg:#fafafa;--fg:#1a1a1a;--muted:#7d7d7d;--line:#d6d6d6;--surface:#ffffff;--hover:#ececec;--code:#efefef}
+:root[data-theme="dark"]{--bg:#141414;--fg:#e8e8e8;--muted:#8a8a8a;--line:#333;--surface:#1c1c1c;--hover:#282828;--code:#202020}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;display:grid;grid-template-columns:270px 1fr;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 12px;transition:background .12s,border-color .12s}
+input{padding:6px 10px}
+input::placeholder{color:var(--muted)}
+input:hover{border-color:var(--muted)}
+button{cursor:pointer}
+button:hover:not(:disabled){background:var(--hover)}
+button:disabled,input:disabled{opacity:.5;cursor:default}
+button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+input:focus-visible{outline-offset:0}
+[hidden]{display:none!important}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;border-radius:0;background:transparent;padding:5px 14px}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+
+aside{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.nav{padding:10px 12px;border-bottom:1px solid var(--line)}
+.nav .seg{display:flex}.nav .seg button{flex:1}
+#fside{display:flex;flex-direction:column;flex:1;min-height:0}
+.sh{display:flex;gap:8px;padding:10px 12px 6px}
+.sh input{flex:1;min-width:0}
+.sh button{padding:2px 11px}
+#newrow{padding:2px 12px 8px}
+#newrow input{width:100%}
+#files{list-style:none;margin:0;padding:6px;overflow:auto;flex:1}
+#files li{padding:7px 10px;border-radius:8px;cursor:pointer}
+#files li:hover{background:var(--hover)}
+#files li.on{background:var(--hover)}
+.l1{display:flex;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+#files li.on .l1{font-weight:600}
+.l2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px;font-size:12px;color:var(--muted)}
+.chip{border:1px solid var(--line);border-radius:99px;padding:0 7px;font-size:11px}
+.sf{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.sf a{color:inherit}
+
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+#tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);min-height:38px;flex:none}
+.tab{display:flex;align-items:center;gap:6px;padding:0 6px 0 14px;border-right:1px solid var(--line);cursor:pointer;white-space:nowrap;color:var(--muted)}
+.tab.on{color:var(--fg);box-shadow:inset 0 -2px 0 var(--fg)}
+.tab .x{border:0;background:transparent;padding:2px 7px;border-radius:6px;color:inherit;min-width:24px}
+.tab .xc{display:none}.tab:hover .xc,.tab .xc:only-child{display:inline}.tab:hover .dc{display:none}
+.tb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+#fname{width:170px}#title{flex:1;min-width:140px}#date{width:120px}#code{width:120px}
+.right{margin-left:auto;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+#split{display:flex;flex:1;min-height:0}
+#ed{flex:1;min-width:0}
+#pv{flex:1;min-width:0;overflow:auto;padding:20px 28px;border-left:1px solid var(--line);font-size:16px;line-height:1.6}
+#split.nopv #pv{display:none}
+.empty{margin:auto;color:var(--muted)}
+
+#mAn{padding:22px 26px;overflow:auto;gap:18px}
+.ah{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ah h2{margin:0;font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.sc{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--surface)}
+.sc b{display:block;font-size:26px;font-weight:600;line-height:1.2}
+.sc span{color:var(--muted);font-size:13px}
+.panel{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px 16px}
+.panel h3{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--muted)}
+svg.ch{display:block;width:100%;height:140px}
+.bc{fill:var(--muted);opacity:.35}.bo{fill:var(--fg)}
+.cl{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px}
+.lg{display:flex;gap:14px;margin-top:8px;font-size:12px;color:var(--muted)}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted);font-size:12px}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+td small{display:block;color:var(--muted)}
+.note{color:var(--muted);font-size:12px;margin:10px 0 0}
+#gate{display:none;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--muted)}
+@media (max-width:900px){body{display:block}aside,main{display:none!important}#gate{display:flex}}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"light"}catch(e){}</script>
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+<script src="/md.js"></script>
+</head>
+<body>
+<div id="gate"><p>The admin panel is only available on desktop screen sizes.</p></div>
+<aside>
+  <div class="nav"><div class="seg"><button id="nF" aria-pressed="true">Files</button><button id="nA" aria-pressed="false">Analytics</button></div></div>
+  <div id="fside">
+    <div class="sh"><input id="q" placeholder="Search files" aria-label="Search files" autocomplete="off"><button id="add" title="New file" aria-label="New file">+</button></div>
+    <div id="newrow" hidden><input id="newname" placeholder="new-file.md, then Enter" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <ul id="files"></ul>
+  </div>
+  <div class="sf"><span id="who"></span><button id="theme">Light</button><a href="/auth/logout">Log out</a></div>
+</aside>
+
+<main id="mEd">
+  <div id="tabs"></div>
+  <div class="tb">
+    <input id="fname" placeholder="file.md" aria-label="File name" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
+    <input id="title" placeholder="Card title" aria-label="Card title" autocomplete="off" disabled>
+    <input id="date" placeholder="YYYY-MM-DD" aria-label="Date" autocomplete="off" disabled>
+    <input id="code" placeholder="Code (optional)" aria-label="Code" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
+    <button id="pin" aria-pressed="false" disabled>Pinned</button>
+    <button id="pvb" aria-pressed="true">Preview</button>
+    <button id="save" disabled>Save</button>
+    <button id="del" disabled>Delete</button>
+    <span class="right"><span id="wc"></span><span id="status" role="status"></span></span>
+  </div>
+  <div id="split">
+    <div id="ed"></div>
+    <article id="pv" class="doc" aria-label="Preview"></article>
+  </div>
+</main>
+
+<main id="mAn" hidden>
+  <div class="ah"><h2>Analytics</h2><div class="seg" id="range"></div></div>
+  <div class="stats" id="cards"></div>
+  <div class="panel"><h3 id="chT">Daily activity</h3><div id="chart"></div></div>
+  <div class="panel"><h3>By card</h3><div id="table"></div>
+    <p class="note">Clicks = card taps. Opened = content shown (no code, or the correct code was entered). Wrong codes = failed attempts. Counts are raw, not unique visitors.</p></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const NAME = /^[A-Za-z0-9._-]{1,80}\.md$/;
+const MV = "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/";
+let files = [], cur = null, tabs = [], buf = {}, editor = null, silent = false, saving = false, delTimer = null, armTab = null, tabTimer = null, range = 30, view = "files";
+
+const snap = b => JSON.stringify([b.file, b.name, b.date, b.top, b.code, b.body]);
+const dirty = k => buf[k] && snap(buf[k]) !== buf[k].saved;
+const meta = k => buf[k] || files.find(f => f.file === k) || { file: k };
+const keys = () => [...new Set([...files.map(f => f.file), ...Object.keys(buf)])].sort();
+const status = t => { $("status").textContent = t; };
+const isDark = () => document.documentElement.dataset.theme === "dark";
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const words = s => (s.trim().match(/\S+/g) || []).length;
+
+async function api(path, opt = {}) {
+  const r = await fetch(path, { ...opt, headers: { "Content-Type": "application/json" } });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 403 && d.error === "forbidden") { location.href = "/login.html"; throw new Error("Session expired"); }
+  if (!r.ok) throw new Error(d.error || "Request failed");
+  return d;
+}
+
+function themeUI() { $("theme").textContent = isDark() ? "Dark" : "Light"; if (window.monaco) monaco.editor.setTheme(isDark() ? "vs-dark" : "vs"); }
+$("theme").onclick = () => {
+  const t = isDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = t; store.set("theme", t); themeUI();
+};
+
+function setView(v) {
+  view = v;
+  $("nF").setAttribute("aria-pressed", String(v === "files")); $("nA").setAttribute("aria-pressed", String(v === "an"));
+  $("fside").hidden = v !== "files"; $("mEd").hidden = v !== "files"; $("mAn").hidden = v !== "an"; $("mAn").style.display = v === "an" ? "flex" : "";
+  if (v === "an") loadStats();
+}
+$("nF").onclick = () => setView("files");
+$("nA").onclick = () => setView("an");
+
+function renderList() {
+  const ul = $("files"), q = $("q").value.trim().toLowerCase(); ul.innerHTML = "";
+  keys().filter(k => !q || k.toLowerCase().includes(q) || (meta(k).name || "").toLowerCase().includes(q)).forEach(k => {
+    const m = meta(k), li = h("li", k === cur ? "on" : "");
+    const l1 = h("div", "l1"); l1.appendChild(h("span", "", k));
+    if (dirty(k)) { const d = h("span", "", "\u25CF"); d.title = "Unsaved changes"; l1.appendChild(d); }
+    const l2 = h("div", "l2"); l2.appendChild(h("span", "", m.name || "Untitled"));
+    if (m.top) l2.appendChild(h("span", "chip", "pinned"));
+    if (m.code) l2.appendChild(h("span", "chip", "code"));
+    li.append(l1, l2); li.onclick = () => openFile(k); ul.appendChild(li);
+  });
+  if (!ul.children.length) ul.appendChild(h("li", "empty", q ? "No matches" : "No files yet"));
+}
+$("q").addEventListener("input", renderList);
+
+function renderTabs() {
+  const t = $("tabs"); t.innerHTML = "";
+  tabs.forEach(k => {
+    const el = h("div", "tab" + (k === cur ? " on" : "")); el.appendChild(h("span", "", k));
+    const x = h("button", "x"); x.setAttribute("aria-label", "Close " + k);
+    if (armTab === k) x.textContent = "Discard?";
+    else if (dirty(k)) { x.appendChild(h("span", "dc", "\u25CF")); x.appendChild(h("span", "xc", "\u00D7")); }
+    else x.appendChild(h("span", "xc", "\u00D7"));
+    x.onclick = e => { e.stopPropagation(); closeTab(k); };
+    el.appendChild(x); el.onclick = () => openFile(k); t.appendChild(el);
+  });
+}
+async function closeTab(k) {
+  if (dirty(k) && armTab !== k) { armTab = k; clearTimeout(tabTimer); tabTimer = setTimeout(() => { armTab = null; renderTabs(); }, 3000); return renderTabs(); }
+  armTab = null;
+  const i = tabs.indexOf(k); tabs.splice(i, 1);
+  if (buf[k] && buf[k].isNew) delete buf[k]; else if (buf[k]) delete buf[k];
+  if (k === cur) { cur = null; const next = tabs[Math.min(i, tabs.length - 1)]; if (next) return openFile(next); fill(); }
+  renderTabs(); renderList();
+}
+
+function fill() {
+  const b = buf[cur], has = !!b;
+  ["fname", "title", "date", "code", "pin", "save", "del"].forEach(id => $(id).disabled = !has);
+  silent = true; editor.setValue(has ? b.body : ""); silent = false;
+  editor.updateOptions({ readOnly: !has });
+  $("fname").value = has ? b.file : ""; $("title").value = has ? b.name : "";
+  $("date").value = has ? b.date : ""; $("code").value = has ? b.code : "";
+  $("pin").setAttribute("aria-pressed", has && b.top ? "true" : "false");
+  status(""); preview();
+}
+function preview() { const b = buf[cur]; $("pv").innerHTML = b ? md(b.body) : '<p class="empty">Open or create a file.</p>'; $("wc").textContent = b ? words(b.body) + " words" : ""; }
+let pvT; const preview2 = () => { clearTimeout(pvT); pvT = setTimeout(preview, 120); };
+function sync() {
+  const b = buf[cur]; if (!b) return;
+  b.file = $("fname").value.trim(); b.name = $("title").value; b.date = $("date").value.trim(); b.code = $("code").value; b.body = editor.getValue();
+  $("wc").textContent = words(b.body) + " words"; preview2(); renderList(); renderTabs();
+}
+["fname", "title", "date", "code"].forEach(id => $(id).addEventListener("input", sync));
+$("pin").onclick = () => { const b = buf[cur]; if (!b) return; b.top = !b.top; $("pin").setAttribute("aria-pressed", String(b.top)); renderList(); renderTabs(); };
+$("pvb").onclick = () => { const on = $("split").classList.toggle("nopv") === false; $("pvb").setAttribute("aria-pressed", String(on)); store.set("pv", on ? "1" : "0"); };
+
+async function openFile(k) {
+  if (view !== "files") setView("files");
+  try {
+    if (!buf[k]) {
+      const d = await api("/api/admin/file?f=" + encodeURIComponent(k));
+      d.body = d.body.replace(/\r\n/g, "\n"); d.isNew = false; d.saved = snap(d); buf[k] = d;
+    }
+  } catch (e) { return status(e.message); }
+  if (!tabs.includes(k)) tabs.push(k);
+  cur = k; fill(); renderTabs(); renderList();
+}
+
+$("add").onclick = () => { setView("files"); $("newrow").hidden = false; $("newname").value = ""; $("newname").focus(); };
+$("newname").addEventListener("keydown", e => {
+  if (e.key === "Escape") { $("newrow").hidden = true; return; }
+  if (e.key !== "Enter") return;
+  let n = $("newname").value.trim(); if (n && !n.endsWith(".md")) n += ".md";
+  if (!NAME.test(n)) return status("File name: letters, numbers, . _ - and ending in .md");
+  if (keys().includes(n)) return status(n + " already exists");
+  buf[n] = { file: n, name: "", date: new Date().toISOString().slice(0, 10), top: false, code: "", body: "", isNew: true, saved: "" };
+  $("newrow").hidden = true; openFile(n);
+});
+
+async function save() {
+  if (!cur || saving) return;
+  sync(); const b = buf[cur];
+  if (!NAME.test(b.file)) return status("File name must end in .md (letters, numbers, . _ -)");
+  saving = true; status("Saving\u2026");
+  try {
+    if (!b.isNew && b.file !== cur) {
+      await api("/api/admin/rename", { method: "POST", body: JSON.stringify({ from: cur, to: b.file }) });
+      delete buf[cur]; files = files.filter(f => f.file !== cur); tabs = tabs.map(t => t === cur ? b.file : t); buf[b.file] = b; cur = b.file;
+    }
+    await api("/api/admin/file", { method: "PUT", body: JSON.stringify({ file: b.file, name: b.name, date: b.date, top: b.top, code: b.code, body: b.body }) });
+    files = files.filter(f => f.file !== b.file); files.push({ file: b.file, name: b.name, date: b.date, top: b.top, code: b.code });
+    cur = b.file; b.isNew = false; b.saved = snap(b);
+    status("Saved"); renderList(); renderTabs();
+  } catch (e) { status(e.message); }
+  saving = false;
+}
+$("save").onclick = save;
+document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); if (view === "files") save(); } });
+
+const disarm = () => { $("del").dataset.arm = ""; $("del").textContent = "Delete"; };
+$("del").onclick = async () => {
+  if (!cur) return;
+  if ($("del").dataset.arm !== "1") { $("del").dataset.arm = "1"; $("del").textContent = "Confirm delete"; clearTimeout(delTimer); delTimer = setTimeout(disarm, 3000); return; }
+  disarm(); const k = cur;
+  try {
+    if (!buf[k].isNew) await api("/api/admin/file?f=" + encodeURIComponent(k), { method: "DELETE" });
+    delete buf[k]; files = files.filter(f => f.file !== k); tabs = tabs.filter(t => t !== k); cur = null;
+    const next = tabs[tabs.length - 1];
+    if (next) await openFile(next); else { fill(); renderTabs(); renderList(); }
+    status("Deleted " + k);
+  } catch (e) { status(e.message); }
+};
+window.addEventListener("beforeunload", e => { if (Object.keys(buf).some(dirty)) e.preventDefault(); });
+
+const RANGES = [[7, "7 days"], [30, "30 days"], [90, "90 days"], [0, "All time"]];
+function renderRange() {
+  const r = $("range"); r.innerHTML = "";
+  RANGES.forEach(([d, label]) => { const b = h("button", "", label); b.setAttribute("aria-pressed", String(d === range)); b.onclick = () => { range = d; renderRange(); loadStats(); }; r.appendChild(b); });
+}
+const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "\u2014";
+async function loadStats() {
+  let d; try { d = await api("/api/admin/stats?days=" + range); } catch (e) { $("cards").textContent = e.message; return; }
+  const tot = d.files.reduce((a, f) => ({ c: a.c + f.clicks, o: a.o + f.opens, x: a.x + f.fails }), { c: 0, o: 0, x: 0 });
+  const cards = $("cards"); cards.innerHTML = "";
+  [[tot.c, "Total clicks"], [tot.o, "Opened"], [pct(tot.o, tot.c), "Open rate"], [tot.x, "Wrong codes"]].forEach(([v, l]) => {
+    const c = h("div", "sc"); c.appendChild(h("b", "", String(v))); c.appendChild(h("span", "", l)); cards.appendChild(c);
+  });
+  const n = Math.min(range || 90, 90), by = Object.fromEntries(d.daily.map(x => [x.day, x]));
+  const days = []; for (let i = n - 1; i >= 0; i--) { const day = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); const x = by[day] || {}; days.push({ day, c: x.clicks || 0, o: x.opens || 0 }); }
+  const max = Math.max(1, ...days.map(x => x.c, 0)), W = 600, H = 140, bw = W / n;
+  const bar = (cls, x, i, v) => { const ht = v / max * (H - 6); return `<rect class="${cls}" x="${(i * bw + 1).toFixed(1)}" y="${(H - ht).toFixed(1)}" width="${Math.max(bw - 2, 1).toFixed(1)}" height="${ht.toFixed(1)}" rx="2"><title>${x.day}: ${x.c} clicks, ${x.o} opened</title></rect>`; };
+  $("chT").textContent = "Daily activity, last " + n + " days";
+  $("chart").innerHTML = `<svg class="ch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Daily clicks and opens">${days.map((x, i) => bar("bc", x, i, x.c) + bar("bo", x, i, x.o)).join("")}</svg>` +
+    `<div class="cl"><span>${days[0].day}</span><span>${days[days.length - 1].day}</span></div>` +
+    `<div class="lg"><span><i style="background:var(--muted);opacity:.35"></i>Clicks</span><span><i style="background:var(--fg)"></i>Opened</span></div>`;
+  const st = Object.fromEntries(d.files.map(f => [f.file, f]));
+  const rows = keys().map(k => ({ k, m: meta(k), s: st[k] || { clicks: 0, opens: 0, fails: 0 } })).sort((a, b) => b.s.clicks - a.s.clicks || a.k.localeCompare(b.k));
+  const t = $("table"); t.innerHTML = "";
+  if (!rows.length) { t.textContent = "No cards yet."; return; }
+  const tb = h("table"), hd = h("tr"); ["Card", "Clicks", "Opened", "Open rate", "Wrong codes"].forEach(x => hd.appendChild(h("th", "", x))); tb.appendChild(hd);
+  rows.forEach(({ k, m, s }) => {
+    const tr = h("tr"), c0 = h("td"); c0.appendChild(document.createTextNode(m.name || k));
+    c0.appendChild(h("small", "", k + (m.code ? " \u00B7 has code" : ""))); tr.appendChild(c0);
+    [s.clicks, s.opens, m.code ? pct(s.opens, s.clicks) : "\u2014", m.code ? s.fails : "\u2014"].forEach(v => tr.appendChild(h("td", "", String(v)))); tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+}
+
+function wrapSel(a, b = a) {
+  const sel = editor.getSelection(), t = editor.getModel().getValueInRange(sel);
+  editor.executeEdits("md", [{ range: sel, text: a + t + b, forceMoveMarkers: true }]);
+  if (!t) { const p = editor.getPosition(); editor.setPosition({ lineNumber: p.lineNumber, column: p.column - b.length }); }
+  editor.focus();
+}
+
+async function start() {
+  try { $("who").textContent = (await api("/api/admin/me")).login; files = await api("/api/admin/files"); }
+  catch (e) { return status(e.message); }
+  renderList(); renderTabs();
+  if (files.length) openFile(files[0].file); else fill();
+}
+function boot() {
+  renderRange();
+  if (store.get("pv") === "0") { $("split").classList.add("nopv"); $("pvb").setAttribute("aria-pressed", "false"); }
+  if (typeof require === "undefined") return status("Could not load the editor (is the CDN blocked?)");
+  window.MonacoEnvironment = { getWorkerUrl: () => URL.createObjectURL(new Blob(
+    ['self.MonacoEnvironment={baseUrl:"' + MV + '"};importScripts("' + MV + 'vs/base/worker/workerMain.js");'], { type: "text/javascript" })) };
+  require.config({ paths: { vs: MV + "vs" } });
+  require(["vs/editor/editor.main"], () => {
+    editor = monaco.editor.create($("ed"), {
+      value: "", language: "markdown", theme: isDark() ? "vs-dark" : "vs", readOnly: true, automaticLayout: true,
+      wordWrap: "on", minimap: { enabled: false }, fontSize: 14, lineHeight: 22, scrollBeyondLastLine: false,
+      padding: { top: 12 }, renderLineHighlight: "none", smoothScrolling: true, tabSize: 2
+    });
+    editor.getModel().setEOL(monaco.editor.EndOfLineSequence.LF);
+    editor.onDidChangeModelContent(() => { if (!silent) sync(); });
+    const C = monaco.KeyMod.CtrlCmd;
+    editor.addCommand(C | monaco.KeyCode.KeyS, save);
+    editor.addCommand(C | monaco.KeyCode.KeyB, () => wrapSel("**"));
+    editor.addCommand(C | monaco.KeyCode.KeyI, () => wrapSel("*"));
+    editor.addCommand(C | monaco.KeyCode.KeyK, () => wrapSel("[", "](url)"));
+    start();
+  });
+}
+const narrow = matchMedia("(max-width: 900px)");
+narrow.addEventListener("change", () => location.reload());
+themeUI();
+if (!narrow.matches) boot();
+</script>
+</body>
+</html>
