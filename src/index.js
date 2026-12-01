@@ -48,18 +48,18 @@ async function ghStart(url, env) {
 }
 async function ghCallback(req, url, env) {
   const state = url.searchParams.get("state"), code = url.searchParams.get("code");
-  if (!state || !code || state !== getCookie(req, "gst")) return new Response("Login failed (bad state). Try again.", { status: 400 });
+  if (!state || !code || state !== getCookie(req, "gst")) return redirect("/login.html?e=state");
   const t = await (await fetch("https://github.com/login/oauth/access_token", {
     method: "POST",
     headers: { Accept: "application/json", "Content-Type": "application/json" },
     body: JSON.stringify({ client_id: env.GITHUB_CLIENT_ID, client_secret: env.GITHUB_CLIENT_SECRET, code, redirect_uri: url.origin + "/auth/callback" })
   })).json();
-  if (!t.access_token) return new Response("Login failed (no token).", { status: 400 });
+  if (!t.access_token) return redirect("/login.html?e=token");
   const u = await (await fetch("https://api.github.com/user", {
     headers: { Authorization: "Bearer " + t.access_token, "User-Agent": "untitled-worker", Accept: "application/vnd.github+json" }
   })).json();
   if (!admin.github_ids.includes(u.id)) {
-    return new Response("This GitHub account is not an admin.", { status: 403, headers: { "Set-Cookie": setCookie(url, "gst", "", 0) } });
+    return redirect("/login.html?e=denied", [setCookie(url, "gst", "", 0)]);
   }
   const tok = await sign(env, { id: u.id, login: u.login, exp: now() + 7 * DAY });
   return redirect("/admin/", [setCookie(url, "adm", tok, 7 * DAY), setCookie(url, "gst", "", 0)]);
