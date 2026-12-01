@@ -1,0 +1,18 @@
+.doc h1,.doc h2,.doc h3,.doc h4,.doc h5,.doc h6{line-height:1.25;margin:1.6em 0 .5em}
+.doc h1{font-size:1.8em;margin-top:.4em}
+.doc h2{font-size:1.4em}
+.doc h3{font-size:1.15em}
+.doc p,.doc ul,.doc ol,.doc blockquote,.doc pre{margin:0 0 1em}
+.doc blockquote{border-left:3px solid var(--line);padding-left:12px;color:var(--muted)}
+.doc code{background:var(--code);padding:1px 5px;border-radius:3px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+.doc pre{background:var(--code);padding:12px;border-radius:4px;overflow-x:auto}
+.doc pre code{background:none;padding:0}
+.doc hr{border:0;border-top:1px solid var(--line);margin:1.5em 0}
+.doc a{color:inherit}
+.doc{overflow-wrap:anywhere}
+@media (max-width:600px){
+  .doc{font-size:17px;line-height:1.65}
+  .doc h1{font-size:1.55em}
+  .doc h2{font-size:1.3em}
+  .doc pre{margin-left:-4px;margin-right:-4px;font-size:14px}
+}
