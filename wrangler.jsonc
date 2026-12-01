@@ -1,0 +1,14 @@
+{
+  "name": "untitled",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/admin", "/admin/*", "/api/*", "/auth/*"]
+  },
+  "vars": { "GITHUB_CLIENT_ID": "Ov23li0fOdWul6m8LysO" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "untitled", "database_id": "59236287-08fb-4289-88cb-510d3e9d7d88" }
+  ]
+}
