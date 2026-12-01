@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Untitled</title>
+<link rel="stylesheet" href="/doc.css">
+<style>
+:root{--bg:#fafafa;--fg:#1a1a1a;--muted:#7d7d7d;--line:#d6d6d6;--code:#efefef;--surface:#ffffff;--hover:#ececec}
+:root[data-theme="dark"]{--bg:#141414;--fg:#e8e8e8;--muted:#8a8a8a;--line:#333;--code:#202020;--surface:#1c1c1c;--hover:#282828}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--bg);border-bottom:1px solid var(--line)}
+button,input,textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 12px;transition:background .12s,border-color .12s}
+input,textarea{padding:7px 11px}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+button{cursor:pointer}
+button:hover{background:var(--hover)}
+button:active{background:var(--line)}
+input:hover,textarea:hover{border-color:var(--muted)}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+input:focus-visible,textarea:focus-visible{outline-offset:0}
+.dd{position:relative;display:inline-block}
+.dd-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:92px}
+.dd-btn svg{flex:none;color:var(--muted)}
+.dd-menu{position:absolute;top:calc(100% + 4px);left:0;min-width:100%;margin:0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:20}
+.dd-menu.r{left:auto;right:0}
+.dd-menu[hidden]{display:none}
+.dd-menu li{padding:6px 10px;border-radius:5px;cursor:pointer;white-space:nowrap}
+.dd-menu li.act,.dd-menu li:hover{background:var(--hover)}
+.dd-menu li[aria-selected="true"]{font-weight:600}
+.card input{margin-top:8px;width:100%}
+main{max-width:680px;margin:0 auto;padding:24px 16px 64px;padding-bottom:max(64px,calc(env(safe-area-inset-bottom,0px) + 32px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,.card .row{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.card .row{outline-offset:6px;border-radius:4px}
+.card{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:10px}
+.card .name{font-weight:600}
+.card .meta{color:var(--muted);font-size:14px}
+.card .row{cursor:pointer}
+#view{display:none}
+#back{margin-bottom:16px}
+@media (min-width:1100px){
+  body{font-size:17px}
+  main{max-width:760px}
+  .doc{font-size:18px}
+}
+@media (min-width:1600px){
+  main{max-width:860px}
+  .doc{font-size:19px}
+}
+@media (max-width:360px){
+  header{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  main{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  .card{padding:12px}
+}
+@media (pointer:coarse){
+  button,input{min-height:44px}
+  .dd-btn{min-height:40px}
+  .dd-menu li{padding:12px 14px}
+  #back{padding:10px 16px}
+  .card .row{padding:2px 0}
+}
+</style>
+</head>
+<body>
+<header>
+  <strong id="title">Untitled</strong>
+<div id="theme"></div>
+</header>
+<main>
+  <section id="list"></section>
+  <section id="view">
+    <button id="back">&larr; Back</button>
+    <article id="doc" class="doc"></article>
+  </section>
+</main>
+<script>
+function dropdown(root, opts, value, onChange) {
+  root.classList.add("dd");
+  root.innerHTML = '<button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="dd-val"></span>' +
+    '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    '<ul class="dd-menu" role="listbox" hidden></ul>';
+  const btn = root.querySelector(".dd-btn"), val = root.querySelector(".dd-val"), menu = root.querySelector(".dd-menu");
+  let cur = value, idx = 0;
+  function build() {
+    menu.innerHTML = "";
+    opts.forEach(o => {
+      const li = document.createElement("li");
+      li.setAttribute("role", "option");
+      li.setAttribute("aria-selected", String(o.v === cur));
+      li.textContent = o.label;
+      menu.appendChild(li);
+    });
+    const c = opts.find(o => o.v === cur);
+    val.textContent = c ? c.label : "";
+  }
+  function mark() { [...menu.children].forEach((li, i) => li.classList.toggle("act", i === idx)); }
+  function open() { idx = Math.max(0, opts.findIndex(o => o.v === cur)); menu.hidden = false; btn.setAttribute("aria-expanded", "true"); mark(); }
+  function close() { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+  function pick(i) { cur = opts[i].v; build(); close(); onChange(cur); btn.focus(); }
+  btn.addEventListener("click", () => menu.hidden ? open() : close());
+  btn.addEventListener("keydown", e => {
+    if (menu.hidden) { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(); } return; }
+    if (e.key === "ArrowDown") { e.preventDefault(); idx = (idx + 1) % opts.length; mark(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); idx = (idx - 1 + opts.length) % opts.length; mark(); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(idx); }
+    else if (e.key === "Escape" || e.key === "Tab") close();
+  });
+  menu.addEventListener("click", e => { const li = e.target.closest("li"); if (li) pick([...menu.children].indexOf(li)); });
+  document.addEventListener("click", e => { if (!root.contains(e.target)) close(); });
+  build();
+}
+(function () {
+  var root = document.documentElement, t = "light";
+  try { t = localStorage.getItem("theme") || "light"; } catch (e) {}
+  root.dataset.theme = t;
+  dropdown(document.getElementById("theme"), [{ v: "light", label: "Light" }, { v: "dark", label: "Dark" }], t, function (v) {
+    root.dataset.theme = v;
+    try { localStorage.setItem("theme", v); } catch (e) {}
+  });
+  document.querySelector("#theme .dd-menu").classList.add("r");
+})();
+</script>
+<script src="md.js"></script>
+<script src="content.js"></script>
+</body>
+</html>
